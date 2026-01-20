@@ -1,0 +1,31 @@
+server:
+  port: 8082 # Postman-da artıq 8082 portunu yoxlayın!
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # 1. Login və Register sorğuları üçün (Auth Service)
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/hotelReservationSystem/auth/**
+
+        # 2. Hotel və otaq sorğuları üçün (Hotel Service)
+        - id: hotel-service
+          uri: http://localhost:8080
+          predicates:
+            - Path=/api/hotelReservationSystem/hotel/**, /api/hotelReservationSystem/room/**
+          filters:
+            - AuthenticationFilter
+            # Əgər Hotel servisi daxildə /api/ prefix-i olmadan işləyirsə RewritePath saxlayın,
+            # yox əgər o da /api/ ilə başlayırsa, filtrə ehtiyac yoxdur.
+
+        - id: bank-system
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/hotelReservationSystem/bank/**
+          filters:
+            - AuthenticationFilter
